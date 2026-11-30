@@ -10,7 +10,7 @@ public class ForLoopNode : ConnectableParentNode {
     public override async UniTask Execute(Transform target, CancellationToken ct) {
         if (calcNode) {
             // calcNodeにインスタンスがあればそのCalcメソッドを実行
-            loopNum = (int)calcNode.Calc();
+            loopNum = (int)(float)calcNode.Calc();
         }
 
         for (int i = 0; i < loopNum; i++) {

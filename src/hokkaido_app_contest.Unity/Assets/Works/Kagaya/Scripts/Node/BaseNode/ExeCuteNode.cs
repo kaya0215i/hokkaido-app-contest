@@ -7,6 +7,7 @@ public abstract class ExecuteNode : BaseNode {
     // 下につなげるノードのオフセット座標
     public Vector2 connectNodeOffsetPos;
 
+    // 当たった対象のノード
     private ExecuteNode targetNode;
 
     // 自分がどの親ノードの子に入っているか
@@ -70,20 +71,31 @@ public abstract class ExecuteNode : BaseNode {
     }
 
     public override void ConnectNode() {
+        if (this.GetComponent<StartNode>()) return;
         if (!triggerTargetNode) return;
         targetNode = triggerTargetNode.GetComponent<ExecuteNode>();
 
         NodeType targetNodeType = targetNode.nodeType;
 
+        // ノードのタイプによって処理別ける
         switch (targetNodeType) {
             case NodeType.Execute:
                 ConnectToExecuteNode();
                 break;
             case NodeType.ConnectableParent:
-                ConnectToConnectableParentNode();
+                // 右によってたら子に
+                if (targetNode.transform.position.x < this.transform.position.x ||
+                    targetNode.GetComponent<StartNode>()) {
+                    ConnectToConnectableParentNode();
+                }
+                // 左なら下に
+                else {
+                    ConnectToExecuteNode();
+                }
                 break;
         }
 
+        targetNode = null;
         triggerTargetNode = null;
     }
 
@@ -111,8 +123,12 @@ public abstract class ExecuteNode : BaseNode {
     /// </summary>
     private void ConnectToConnectableParentNode() {
         var connectableParentNode = targetNode.GetComponent<ConnectableParentNode>();
+        // つながってる一番下のノードを取得
         var lastNode = connectableParentNode.GetLastNode();
+        // 子に追加
         connectableParentNode.AddChildNodeList(this);
+
+        // 子の一番下のノードの下につなげる
         if (lastNode) {
             targetNode = lastNode;
             ConnectToExecuteNode(false);

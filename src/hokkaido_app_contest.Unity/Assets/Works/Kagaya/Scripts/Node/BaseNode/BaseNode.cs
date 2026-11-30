@@ -1,7 +1,9 @@
 ﻿using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using System.Threading;
 using Unity.VisualScripting;
 using UnityEngine;
+using static Unity.VisualScripting.Member;
 
 public abstract class BaseNode : MonoBehaviour {
     public enum NodeType {
@@ -16,10 +18,15 @@ public abstract class BaseNode : MonoBehaviour {
 
     public NodeType nodeType = NodeType.None;
 
-    private bool isGrabbed = false;
+    public bool IsGrabbed { get; private set; } = false;
 
     // ぶつかった相手のノード
     protected BaseNode triggerTargetNode;
+
+    // コライダーの優先度
+    public int orderInLayer = 0;
+
+    protected virtual void Awake() { }
 
     protected virtual void Start() {
         if (nodeType == NodeType.None) {
@@ -31,30 +38,31 @@ public abstract class BaseNode : MonoBehaviour {
     /// このノードをつかむ
     /// </summary>
     public virtual void GrabNode() {
-        isGrabbed = true;
+        IsGrabbed = true;
     }
 
     /// <summary>
     /// ノードを離す
     /// </summary>
-    public void ReleseNode() {
-        isGrabbed = false;
+    public virtual void ReleseNode() {
+        IsGrabbed = false;
     }
 
-    private void OnTriggerEnter2D(Collider2D collision) {
+    private void OnTriggerEnter2D(Collider2D other) {
         // ノードに当たったら
         // つかまれていたら
-        if (!collision.CompareTag("Node") || !isGrabbed) return;
+        if (!other.transform.CompareTag("Node") || !IsGrabbed) return;
         Debug.Log("衝突");
 
         // 当たった相手のオブジェクトを保持
-        triggerTargetNode = collision.GetComponent<BaseNode>();
+        triggerTargetNode = other.GetComponent<BaseNode>();
     }
 
-    private void OnTriggerExit2D(Collider2D collision) {
+    private void OnTriggerExit2D(Collider2D other) {
         // ノードに当たったら
         // つかまれていたら
-        if (!collision.CompareTag("Node") || !isGrabbed || collision.gameObject != triggerTargetNode.gameObject) return;
+        if (!triggerTargetNode) return;
+        if (!other.transform.CompareTag("Node") || !IsGrabbed || other.transform.gameObject != triggerTargetNode.gameObject) return;
         triggerTargetNode = null;
     }
 
@@ -63,29 +71,7 @@ public abstract class BaseNode : MonoBehaviour {
     /// </summary>
     public abstract void ConnectNode();
 
-
-    /// <summary>
-    /// ArithmeticOperatorNodeにつなげる
-    /// </summary>
-    private void ConnectToArithmeticOperatorNode() {
-
-    }
-    /// <summary>
-    /// TrueOrFalseNodeにつなげる
-    /// </summary>
-    private void ConnectToTrueOrFalseNode() {
-
-    }
-    /// <summary>
-    /// ComparisonOperatorNodeにつなげる
-    /// </summary>
-    private void ConnectToComparisonOperatorNode() {
-
-    }
-    /// <summary>
-    /// ConjunctionOperatorNodeにつなげる
-    /// </summary>
-    private void ConnectToConjunctionOperatorNode() {
-
+    protected virtual void OnDestroy() {
+        this.transform.DOKill();
     }
 }

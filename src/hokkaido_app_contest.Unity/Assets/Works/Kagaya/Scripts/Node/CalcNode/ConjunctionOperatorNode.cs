@@ -80,12 +80,12 @@ public class ConjunctionOperatorNode : TrueOrFalseNode {
         return GetCalcString();
     }
 
-    public override void AttachNode(object node, InputSlot inputSlot) {
+    public override bool AttachNode(object node) {
         if (!(TrueOrFalseNode)node) {
-            return;
+            return false;
         }
 
-        switch (inputSlot) {
+        switch (TriggerInputSlot) {
             case InputSlot.Left:
                 inputOperatorNodeLeft = (TrueOrFalseNode)node;
                 break;
@@ -93,6 +93,17 @@ public class ConjunctionOperatorNode : TrueOrFalseNode {
             case InputSlot.Right:
                 inputOperatorNodeRight = (TrueOrFalseNode)node;
                 break;
+        }
+
+        return true;
+    }
+
+    public override void RemoveNode(CalculationNode rmNode) {
+        if (inputOperatorNodeLeft == rmNode) {
+            inputOperatorNodeLeft = null;
+        }
+        else if (inputOperatorNodeRight == rmNode) {
+            inputOperatorNodeRight = null;
         }
     }
 
@@ -110,9 +121,5 @@ public class ConjunctionOperatorNode : TrueOrFalseNode {
                 break;
         }
         return calcString;
-    }
-
-    public override void ConnectNode() {
-        throw new System.NotImplementedException();
     }
 }

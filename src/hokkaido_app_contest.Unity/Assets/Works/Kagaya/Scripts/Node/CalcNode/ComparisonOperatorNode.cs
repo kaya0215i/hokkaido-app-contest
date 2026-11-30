@@ -80,12 +80,12 @@ public class ComparisonOperatorNode : TrueOrFalseNode {
         return GetCalcString();
     }
 
-    public override void AttachNode(object node, InputSlot inputSlot) {
+    public override bool AttachNode(object node) {
         if (!(ArithmeticOperatorNode)node) {
-            return;
+            return false;
         }
 
-        switch (inputSlot) {
+        switch (TriggerInputSlot) {
             case InputSlot.Left:
                 inputCalcNodeLeft = (ArithmeticOperatorNode)node;
                 inputLeft = 0;
@@ -95,6 +95,17 @@ public class ComparisonOperatorNode : TrueOrFalseNode {
                 inputCalcNodeRight = (ArithmeticOperatorNode)node;
                 inputRight = 0;
                 break;
+        }
+
+        return true;
+    }
+
+    public override void RemoveNode(CalculationNode rmNode) {
+        if (inputCalcNodeLeft == rmNode) {
+            inputCalcNodeLeft = null;
+        }
+        else if (inputCalcNodeRight == rmNode) {
+            inputCalcNodeRight = null;
         }
     }
 
@@ -121,9 +132,5 @@ public class ComparisonOperatorNode : TrueOrFalseNode {
                 break;
         }
         return calcString;
-    }
-
-    public override void ConnectNode() {
-        throw new NotImplementedException();
     }
 }

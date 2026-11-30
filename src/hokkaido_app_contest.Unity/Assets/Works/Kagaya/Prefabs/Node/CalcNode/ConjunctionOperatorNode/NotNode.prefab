@@ -252,7 +252,7 @@ GameObject:
   - component: {fileID: 6906543388769719874}
   - component: {fileID: 1938787968228866509}
   m_Layer: 0
-  m_Name: Square
+  m_Name: NodeSprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -338,8 +338,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8515772615852483654}
   - component: {fileID: 5999941541102295701}
-  - component: {fileID: -2301338681023571062}
-  m_Layer: 0
+  - component: {fileID: -3932969539428902935}
+  m_Layer: 6
   m_Name: NotNode
   m_TagString: Node
   m_Icon: {fileID: 0}
@@ -376,11 +376,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   nodeType: 6
-  isGrabbed: 0
+  myParentCalcNode: {fileID: 0}
   conjunctionOperatorType: 2
   inputOperatorNodeLeft: {fileID: 0}
   inputOperatorNodeRight: {fileID: 0}
---- !u!61 &-2301338681023571062
+--- !u!61 &-3932969539428902935
 BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -424,5 +424,5 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.5, y: 1}
+  m_Size: {x: 2, y: 1}
   m_EdgeRadius: 0

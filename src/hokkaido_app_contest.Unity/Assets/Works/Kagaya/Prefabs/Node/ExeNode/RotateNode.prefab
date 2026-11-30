@@ -148,7 +148,7 @@ GameObject:
   - component: {fileID: 1589433884894423357}
   - component: {fileID: 2160399253410902711}
   m_Layer: 0
-  m_Name: Square
+  m_Name: NodeSprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -336,8 +336,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1984503510551636461}
   - component: {fileID: 7902937498168504462}
-  - component: {fileID: 4278393305106084670}
-  m_Layer: 0
+  - component: {fileID: -5717832508117633964}
+  m_Layer: 6
   m_Name: RotateNode
   m_TagString: Node
   m_Icon: {fileID: 0}
@@ -375,10 +375,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   nodeType: 1
   connectNodeOffsetPos: {x: 0, y: -1.1}
-  myConnectParentNode: {fileID: 0}
-  myConnectChildNode: {fileID: 0}
+  myParentNode: {fileID: 0}
+  myConnectTopNode: {fileID: 0}
+  myConnectBottomNode: {fileID: 0}
   rotateValue: {x: 0, y: 0, z: 0}
---- !u!61 &4278393305106084670
+--- !u!61 &-5717832508117633964
 BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -422,5 +423,5 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.5, y: 1}
+  m_Size: {x: 2, y: 1}
   m_EdgeRadius: 0
