@@ -20,9 +20,10 @@ public class StartNode : ConnectableParentNode {
         nodeManager.AddStartNode(this);
     }
 
+
     private void OnDestroy() {
         if (nodeManager == null) {
-            Debug.LogError("NodeManagerが見つかりませんでした。");
+           // Debug.LogError("NodeManagerが見つかりませんでした。");
             return;
         }
 

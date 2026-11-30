@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: be5b3fc8b193fcc4ebec50096cdeeb08
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 313655
+  packageName: "Hisa 2D Chibi Character \u2013 Easy Chara"
+  packageVersion: 1.6
+  assetPath: Assets/Easy Chara/Base/AnimationClips/Common/Hurt.anim
+  uploadId: 1038414

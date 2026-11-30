@@ -12,7 +12,7 @@ EditorBuildSettings:
     path: Assets/Works/otake/Scenes/Stage1.unity
     guid: fc9d8a2bd8f8ee244bcd02ecb75c35d8
   - enabled: 1
-    path: Assets/Works/otake/Scenes/StageSelectSccene.unity
+    path: Assets/Works/otake/Scenes/StageSelectScene.unity
     guid: 4bd96856bfc152a4d931818c8cee2a96
   - enabled: 1
     path: Assets/Works/otake/Scenes/TitleScene.unity

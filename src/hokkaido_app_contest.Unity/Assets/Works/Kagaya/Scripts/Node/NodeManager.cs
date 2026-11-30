@@ -80,4 +80,13 @@ public class NodeManager : MonoBehaviour {
 
         isStarted = false;
     }
+
+    /// <summary>
+    /// 停止状態化を取得する
+    /// </summary>
+    /// <returns></returns>
+    public bool GetisStarted()
+    {
+    　　return isStarted;
+    }
 }
