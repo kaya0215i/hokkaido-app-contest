@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class AnimationNode : ExecuteNode
@@ -16,8 +17,9 @@ public class AnimationNode : ExecuteNode
     {
         Debug.Log("é¿çs");
         TargetChera.ChengeAnimation(Index);
+       
 
-        if(Index == 2)
+        if (Index == 2)
         {
             StageModeManager.isClear = true;
             Debug.Log("ê¨å˜");

@@ -42,4 +42,23 @@ public class StartNode : ConnectableParentNode {
             await childNode.Execute(target, ct);
         }
     }
+
+    public  async UniTask ExecuteStage(Transform target, CancellationToken ct)
+    {
+        foreach (var childNode in childNodeList)
+        {
+            // キャンセルされてるなら例外
+            ct.ThrowIfCancellationRequested();
+
+            // nullチェック
+            if (!childNode) continue;
+
+            // 実行
+            await childNode.Execute(target, ct);
+
+            // 1秒待機
+            await UniTask.Delay(
+                3000);
+        }
+    }
 }

@@ -89,4 +89,46 @@ public class NodeManager : MonoBehaviour {
     {
     　　return isStarted;
     }
+
+    /// <summary>
+    /// プログラムを開始(ステージモード)
+    /// </summary>
+    public async void StartStageProgram()
+    {
+        if (!target) return;
+        if (isStarted) return;
+
+        Debug.Log("Start");
+
+        isStarted = true;
+
+        // cts発行
+        cts = new CancellationTokenSource();
+
+        try
+        {
+            foreach (var startNode in startNodes)
+            {
+                // nullチェック
+                if (!startNode) continue;
+
+                if(startNode.GetComponent<StartNode>() == null) return;
+
+                // 実行
+                await startNode.GetComponent<StartNode>().ExecuteStage(target, cts.Token);
+
+     
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            isStarted = false;
+        }
+
+        Debug.Log("Stop");
+    }
 }

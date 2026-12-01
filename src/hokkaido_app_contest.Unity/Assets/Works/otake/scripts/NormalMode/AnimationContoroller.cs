@@ -1,3 +1,6 @@
+using Cysharp.Threading.Tasks;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class AnimationContoroller : MonoBehaviour
@@ -23,8 +26,10 @@ public class AnimationContoroller : MonoBehaviour
             {
                 Debug.Log("Ç÷ÇÒÇ±Ç§");
                 //animator.SetFloat("", animeIndex);
-                currentIndex = animeIndex;
-                stageModeManager.isClear = true;
+                if (animeIndex == 2)
+                {
+                    stageModeManager.isClear = true;
+                }
 
             }
             else
@@ -35,32 +40,36 @@ public class AnimationContoroller : MonoBehaviour
                 stageModeManager.isClear = false;
     
                 Debug.Log("é∏îs");
-                currentIndex = animeIndex;
+              
             }
+            currentIndex = animeIndex;
         }
     }
 
-    public void ChengeAnimation(int Index)
+    public async void ChengeAnimation(int Index)
     {
         animeIndex = Index;
+        //await Task.Delay(1000);
 
-        if (currentIndex == animeIndex - 1)
-        {
-            Debug.Log("Ç÷ÇÒÇ±Ç§");
-            //animator.SetFloat("", animeIndex);
-            currentIndex = animeIndex;
-            stageModeManager.isClear = true;
+        //if (currentIndex == animeIndex - 1)
+        //{
+        //    Debug.Log("Ç÷ÇÒÇ±Ç§");
+        //    //animator.SetFloat("", animeIndex);
 
-        }
-        else
-        {
-            //TODO  :é∏îséûÇÃÉAÉjÉÅÅ[ÉVÉáÉìçƒê∂
-            // animator.SetBool("",true);
+        //    stageModeManager.isClear = true;
 
-            stageModeManager.isClear = false;
+        //}
+        //else
+        //{
+        //    //TODO  :é∏îséûÇÃÉAÉjÉÅÅ[ÉVÉáÉìçƒê∂
+        //    // animator.SetBool("",true);
 
-            Debug.Log("é∏îs");
-            currentIndex = animeIndex;
-        }
+        //    stageModeManager.isClear = false;
+
+        //    Debug.Log("é∏îs");
+
+        //}
+
+        //currentIndex = animeIndex;
     }
 }
