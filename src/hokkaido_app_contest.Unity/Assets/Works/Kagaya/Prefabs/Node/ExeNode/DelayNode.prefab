@@ -250,7 +250,7 @@ GameObject:
   - component: {fileID: 803484812429180318}
   - component: {fileID: 5552982484737639299}
   m_Layer: 0
-  m_Name: Square
+  m_Name: NodeSprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -336,8 +336,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6484385680553634671}
   - component: {fileID: 3495165167208088720}
-  - component: {fileID: 630720595157117792}
-  m_Layer: 0
+  - component: {fileID: 8176486667324365180}
+  m_Layer: 6
   m_Name: DelayNode
   m_TagString: Node
   m_Icon: {fileID: 0}
@@ -375,10 +375,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   nodeType: 1
   connectNodeOffsetPos: {x: 0, y: -1.1}
-  myConnectParentNode: {fileID: 0}
-  myConnectChildNode: {fileID: 0}
+  myParentNode: {fileID: 0}
+  myConnectTopNode: {fileID: 0}
+  myConnectBottomNode: {fileID: 0}
   delayTime: 0
---- !u!61 &630720595157117792
+--- !u!61 &8176486667324365180
 BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -422,5 +423,5 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.5, y: 1}
+  m_Size: {x: 2, y: 1}
   m_EdgeRadius: 0

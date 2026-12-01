@@ -112,8 +112,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5807177036421411265}
   - component: {fileID: 5663858317710185555}
-  - component: {fileID: 7737886325551101710}
-  m_Layer: 0
+  - component: {fileID: 5601146910618916064}
+  m_Layer: 6
   m_Name: ForLooPNode
   m_TagString: Node
   m_Icon: {fileID: 0}
@@ -151,14 +151,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   nodeType: 2
   connectNodeOffsetPos: {x: 0, y: -1.1}
-  myConnectParentNode: {fileID: 0}
-  myConnectChildNode: {fileID: 0}
+  myParentNode: {fileID: 0}
+  myConnectTopNode: {fileID: 0}
+  myConnectBottomNode: {fileID: 0}
   childNodeOffsetPos: {x: 1, y: -1.1}
   childNodeList: []
   isConnectableUnder: 1
   loopNum: 1
   calcNode: {fileID: 0}
---- !u!61 &7737886325551101710
+--- !u!61 &5601146910618916064
 BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -202,7 +203,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.5, y: 1}
+  m_Size: {x: 2, y: 1}
   m_EdgeRadius: 0
 --- !u!1 &4961409334739369187
 GameObject:
@@ -215,7 +216,7 @@ GameObject:
   - component: {fileID: 5260041731197356565}
   - component: {fileID: 8957315053105592475}
   m_Layer: 0
-  m_Name: Square
+  m_Name: NodeSprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

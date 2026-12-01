@@ -7,6 +7,7 @@ public abstract class ExecuteNode : BaseNode {
     // 下につなげるノードのオフセット座標
     public Vector2 connectNodeOffsetPos;
 
+    // 当たった対象のノード
     private ExecuteNode targetNode;
 
     // 自分がどの親ノードの子に入っているか
@@ -21,6 +22,11 @@ public abstract class ExecuteNode : BaseNode {
     /// 実行メソッド
     /// </summary>
     public abstract UniTask Execute(Transform target, CancellationToken ct);
+
+    /// <summary>
+    /// Nodeを削除
+    /// </summary>
+    public abstract void RemoveNode(CalculationNode rmNode);
 
     protected virtual void Update() {
         if (myConnectTopNode) {
@@ -70,20 +76,40 @@ public abstract class ExecuteNode : BaseNode {
     }
 
     public override void ConnectNode() {
+        if (this.GetComponent<StartNode>()) return;
         if (!triggerTargetNode) return;
         targetNode = triggerTargetNode.GetComponent<ExecuteNode>();
+        if (!targetNode) return;
+
+        // 自分の子につなげないように
+        List<ExecuteNode> childNodeList = new List<ExecuteNode>();
+        SetConnectNodeList(ref childNodeList);
+        if (childNodeList.Contains(targetNode)) {
+            Debug.Log("二重入れ子");
+            return;
+        }
 
         NodeType targetNodeType = targetNode.nodeType;
 
+        // ノードのタイプによって処理別ける
         switch (targetNodeType) {
             case NodeType.Execute:
                 ConnectToExecuteNode();
                 break;
             case NodeType.ConnectableParent:
-                ConnectToConnectableParentNode();
+                // 右によってたら子に
+                if (targetNode.transform.position.x < this.transform.position.x ||
+                    targetNode.GetComponent<StartNode>()) {
+                    ConnectToConnectableParentNode();
+                }
+                // 左なら下に
+                else {
+                    ConnectToExecuteNode();
+                }
                 break;
         }
 
+        targetNode = null;
         triggerTargetNode = null;
     }
 
@@ -111,8 +137,12 @@ public abstract class ExecuteNode : BaseNode {
     /// </summary>
     private void ConnectToConnectableParentNode() {
         var connectableParentNode = targetNode.GetComponent<ConnectableParentNode>();
+        // つながってる一番下のノードを取得
         var lastNode = connectableParentNode.GetLastNode();
+        // 子に追加
         connectableParentNode.AddChildNodeList(this);
+
+        // 子の一番下のノードの下につなげる
         if (lastNode) {
             targetNode = lastNode;
             ConnectToExecuteNode(false);

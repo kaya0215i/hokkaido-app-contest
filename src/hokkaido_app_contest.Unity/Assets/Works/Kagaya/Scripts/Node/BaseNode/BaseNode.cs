@@ -1,7 +1,11 @@
 ﻿using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using System.Linq;
 using System.Threading;
 using Unity.VisualScripting;
 using UnityEngine;
+using static CalculationNode;
+using static Unity.VisualScripting.Member;
 
 public abstract class BaseNode : MonoBehaviour {
     public enum NodeType {
@@ -16,45 +20,74 @@ public abstract class BaseNode : MonoBehaviour {
 
     public NodeType nodeType = NodeType.None;
 
-    private bool isGrabbed = false;
+    public bool IsGrabbed { get; private set; } = false;
 
     // ぶつかった相手のノード
     protected BaseNode triggerTargetNode;
+
+    // コライダーの優先度
+    public int orderInLayer = 0;
+
+    // どのスロットに当たっているか
+    protected InputSlot TriggerInputSlot { get; private set; } = InputSlot.None;
+
+    // スロットのレイアウト変更用
+    public HorizontalLayout HorizontalLayout { get; protected set; }
+
+    /// <summary>
+    /// Nodeを割り当てる
+    /// </summary>
+    public abstract bool AttachNode(object node);
+
+    protected virtual void Awake() { }
 
     protected virtual void Start() {
         if (nodeType == NodeType.None) {
             Debug.LogError($"NodeTypeが設定されていません。{this.gameObject}");
         }
+
+        HorizontalLayout = this.GetComponentInChildren<HorizontalLayout>();
+
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "LeftInputSlot")?
+            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Left));
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "RightInputSlot")?
+            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Right));
+
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "LeftInputSlot")?
+            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Left));
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "RightInputSlot")?
+            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Right));
     }
 
     /// <summary>
     /// このノードをつかむ
     /// </summary>
     public virtual void GrabNode() {
-        isGrabbed = true;
+        IsGrabbed = true;
     }
 
     /// <summary>
     /// ノードを離す
     /// </summary>
-    public void ReleseNode() {
-        isGrabbed = false;
+    public virtual void ReleseNode() {
+        IsGrabbed = false;
     }
 
-    private void OnTriggerEnter2D(Collider2D collision) {
+    private void OnTriggerEnter2D(Collider2D other) {
         // ノードに当たったら
         // つかまれていたら
-        if (!collision.CompareTag("Node") || !isGrabbed) return;
+        if (!other.transform.CompareTag("Node") || !IsGrabbed) return;
         Debug.Log("衝突");
 
         // 当たった相手のオブジェクトを保持
-        triggerTargetNode = collision.GetComponent<BaseNode>();
+        triggerTargetNode = other.GetComponent<BaseNode>();
     }
 
-    private void OnTriggerExit2D(Collider2D collision) {
+    private void OnTriggerExit2D(Collider2D other) {
         // ノードに当たったら
         // つかまれていたら
-        if (!collision.CompareTag("Node") || !isGrabbed || collision.gameObject != triggerTargetNode.gameObject) return;
+        if (!triggerTargetNode) return;
+        if (!other.transform.CompareTag("Node") || !IsGrabbed || other.transform.gameObject != triggerTargetNode.gameObject) return;
         triggerTargetNode = null;
     }
 
@@ -63,29 +96,38 @@ public abstract class BaseNode : MonoBehaviour {
     /// </summary>
     public abstract void ConnectNode();
 
+    protected virtual void OnDestroy() {
+        this.transform.DOKill();
+    }
 
     /// <summary>
-    /// ArithmeticOperatorNodeにつなげる
+    /// スロットに触れたときのコールバック
     /// </summary>
-    private void ConnectToArithmeticOperatorNode() {
+    public void OnSlotTriggerEnter(GameObject source, Collider2D other, InputSlot inputSlot) {
+        // 当てられた側なら
+        if (IsGrabbed) return;
+        if (TriggerInputSlot != InputSlot.None) return;
 
+        if (inputSlot == InputSlot.Left) {
+            TriggerInputSlot = InputSlot.Left;
+        }
+        else if (inputSlot == InputSlot.Right) {
+            TriggerInputSlot = InputSlot.Right;
+        }
     }
     /// <summary>
-    /// TrueOrFalseNodeにつなげる
+    /// スロットから出たときのコールバック
     /// </summary>
-    private void ConnectToTrueOrFalseNode() {
+    public void OnSlotTriggerExit(GameObject source, Collider2D other, InputSlot inputSlot) {
+        // 当てられた側なら
+        if (IsGrabbed) return;
+        if (TriggerInputSlot == InputSlot.None) return;
 
-    }
-    /// <summary>
-    /// ComparisonOperatorNodeにつなげる
-    /// </summary>
-    private void ConnectToComparisonOperatorNode() {
-
-    }
-    /// <summary>
-    /// ConjunctionOperatorNodeにつなげる
-    /// </summary>
-    private void ConnectToConjunctionOperatorNode() {
-
+        if (inputSlot == InputSlot.Left) {
+            TriggerInputSlot = InputSlot.None;
+        }
+        else if (inputSlot == InputSlot.Right) {
+            TriggerInputSlot = InputSlot.None;
+        }
     }
 }
