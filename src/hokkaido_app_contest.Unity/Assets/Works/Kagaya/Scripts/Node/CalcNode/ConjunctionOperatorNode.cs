@@ -1,4 +1,6 @@
 ﻿using NCalc;
+using System.Linq;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
@@ -80,18 +82,88 @@ public class ConjunctionOperatorNode : TrueOrFalseNode {
         return GetCalcString();
     }
 
+    public override void GrabNode() {
+        base.GrabNode();
+
+        DisableSlotCollider();
+    }
+
+    public override void ReleseNode() {
+        base.ReleseNode();
+
+        EnableSlotCollider();
+    }
+
+    /// <summary>
+    /// 左右のスロットコライダーを有効化
+    /// </summary>
+    public void EnableSlotCollider() {
+        if (inputOperatorNodeLeft) {
+            inputOperatorNodeLeft.HorizontalLayout.nodeCollider.enabled = true;
+
+            if (inputOperatorNodeLeft.TryGetComponent<ConjunctionOperatorNode>(out var childComponent)) {
+
+                // 子も
+                childComponent.EnableSlotCollider();
+            }
+        }
+        if (inputOperatorNodeRight) {
+            inputOperatorNodeRight.HorizontalLayout.nodeCollider.enabled = true;
+
+            if (inputOperatorNodeRight.TryGetComponent<ConjunctionOperatorNode>(out var childComponent)) {
+
+                // 子も
+                childComponent.EnableSlotCollider();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 左右のスロットコライダーを無効化
+    /// </summary>
+    public void DisableSlotCollider() {
+        if (inputOperatorNodeLeft) {
+            inputOperatorNodeLeft.HorizontalLayout.nodeCollider.enabled = false;
+
+            if (inputOperatorNodeLeft.TryGetComponent<ConjunctionOperatorNode>(out var childComponent)) {
+
+                // 子も
+                childComponent.DisableSlotCollider();
+            }
+        }
+        if (inputOperatorNodeRight) {
+            inputOperatorNodeRight.HorizontalLayout.nodeCollider.enabled = false;
+
+            if (inputOperatorNodeRight.TryGetComponent<ConjunctionOperatorNode>(out var childComponent)) {
+
+                // 子も
+                childComponent.DisableSlotCollider();
+            }
+        }
+    }
+
     public override bool AttachNode(object node) {
         if (!(TrueOrFalseNode)node) {
             return false;
         }
 
         switch (TriggerInputSlot) {
+            case InputSlot.None:
+                Debug.LogError("InputSlotがNone");
+                break;
+
             case InputSlot.Left:
                 inputOperatorNodeLeft = (TrueOrFalseNode)node;
+
+                // レイアウト変更リストに追加
+                HorizontalLayout.AddSlot(inputOperatorNodeLeft.HorizontalLayout, InputSlot.Left);
                 break;
 
             case InputSlot.Right:
                 inputOperatorNodeRight = (TrueOrFalseNode)node;
+
+                // レイアウト変更リストに追加
+                HorizontalLayout.AddSlot(inputOperatorNodeRight.HorizontalLayout, InputSlot.Right);
                 break;
         }
 

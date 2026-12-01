@@ -13,18 +13,13 @@ public abstract class CalculationNode : BaseNode {
     protected string inputStringLeft;
     protected string inputStringRight;
 
-    // どのスロットに当たっているか
-    protected InputSlot TriggerInputSlot { get; private set; } = InputSlot.None;
-
     // 当たった対象のノード
     private CalculationNode targetNode;
 
 
     // 自分がどの計算ノードのスロットに入っているか
     public CalculationNode myParentCalcNode;
-
-    // スロットのレイアウト変更用
-    public HorizontalLayout HorizontalLayout { get; private set; }
+    public ExecuteNode myParentExeNode;
 
     /// <summary>
     /// 計算
@@ -37,11 +32,6 @@ public abstract class CalculationNode : BaseNode {
     public abstract string NestedCalc();
 
     /// <summary>
-    /// Nodeを割り当てる
-    /// </summary>
-    public abstract bool AttachNode(object node);
-
-    /// <summary>
     /// Nodeを削除
     /// </summary>
     public abstract void RemoveNode(CalculationNode rmNode);
@@ -50,22 +40,6 @@ public abstract class CalculationNode : BaseNode {
     /// 計算式を文字列で取得
     /// </summary>
     protected abstract string GetCalcString();
-
-    protected override void Start() {
-        base.Start();
-
-        HorizontalLayout = this.GetComponentInChildren<HorizontalLayout>();
-
-        this.GetComponentsInChildren<ColliderChecker2D>().First(_ => _.gameObject.name == "LeftInputSlot")
-            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Left));
-        this.GetComponentsInChildren<ColliderChecker2D>().First(_ => _.gameObject.name == "RightInputSlot")
-            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Right));
-
-        this.GetComponentsInChildren<ColliderChecker2D>().First(_ => _.gameObject.name == "LeftInputSlot")
-            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Left));
-        this.GetComponentsInChildren<ColliderChecker2D>().First(_ => _.gameObject.name == "RightInputSlot")
-            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Right));
-    }
 
     public override void GrabNode() {
         base.GrabNode();
@@ -78,50 +52,38 @@ public abstract class CalculationNode : BaseNode {
             myParentCalcNode.RemoveNode(this);
             myParentCalcNode = null;
         }
-    }
+        else if (myParentExeNode) {
+            myParentExeNode.HorizontalLayout.RemoveSlot(HorizontalLayout);
 
-    /// <summary>
-    /// スロットに触れたときのコールバック
-    /// </summary>
-    public void OnSlotTriggerEnter(GameObject source, Collider2D other, InputSlot inputSlot) {
-        // 当てられた側なら
-        if (IsGrabbed) return;
-        if (TriggerInputSlot != InputSlot.None) return;
-
-        if (inputSlot == InputSlot.Left) {
-            TriggerInputSlot = InputSlot.Left;
-        }
-        else if (inputSlot == InputSlot.Right) {
-            TriggerInputSlot = InputSlot.Right;
-        }
-    }
-    /// <summary>
-    /// スロットから出たときのコールバック
-    /// </summary>
-    public void OnSlotTriggerExit(GameObject source, Collider2D other, InputSlot inputSlot) {
-        // 当てられた側なら
-        if (IsGrabbed) return;
-        if (TriggerInputSlot == InputSlot.None) return;
-
-        if (inputSlot == InputSlot.Left) {
-            TriggerInputSlot = InputSlot.None;
-        }
-        else if (inputSlot == InputSlot.Right) {
-            TriggerInputSlot = InputSlot.None;
+            myParentExeNode.RemoveNode(this);
+            myParentExeNode = null;
         }
     }
 
     public override void ConnectNode() {
         if (!triggerTargetNode) return;
-        targetNode = triggerTargetNode.GetComponent<CalculationNode>();
+        NodeType targetNodeType;
+        ExecuteNode exeNode = null;
 
-        // つなげようとしているノードの親計算ノードが自分だったらつなげない (自分のスロットにつなげないように)
-        if (targetNode.myParentCalcNode == this) return;
-
-        NodeType targetNodeType = targetNode.nodeType;
+        if (triggerTargetNode.TryGetComponent<CalculationNode>(out targetNode)) {
+            // つなげようとしているノードの親計算ノードが自分だったらつなげない (自分のスロットにつなげないように)
+            if (targetNode.myParentCalcNode == this) return;
+            targetNodeType = targetNode.nodeType;
+        }
+        else if (triggerTargetNode.TryGetComponent<MoveNode>(out var moveNode)) {
+            exeNode = moveNode;
+            targetNodeType = moveNode.nodeType;
+        }
+        else {
+            return;
+        }
 
         // ノードのタイプによって処理別ける
         switch (targetNodeType) {
+            case NodeType.Execute:
+                ConnectToExecuteNode(exeNode);
+                break;
+
             case NodeType.ConnectableParent: // if限定
                 
                 break;
@@ -135,11 +97,11 @@ public abstract class CalculationNode : BaseNode {
                 break;
 
             case NodeType.ComparisonOperator:
-
+                ConnectToComparisonOperatorNode();
                 break;
 
             case NodeType.ConjunctionOperator:
-
+                ConnectToConjunctionOperatorNode();
                 break;
         }
 
@@ -150,10 +112,22 @@ public abstract class CalculationNode : BaseNode {
     #region つなげる処理
 
     /// <summary>
+    /// ExeNodeにつなげる
+    /// </summary>
+    private void ConnectToExecuteNode(ExecuteNode exeNode) {
+        if (!this.gameObject.TryGetComponent<ArithmeticOperatorNode>(out var thisNode)) return;
+
+        bool result = exeNode.AttachNode(thisNode);
+        if (!result) return;
+
+        myParentExeNode = exeNode;
+    }
+
+    /// <summary>
     /// ConnectableParentNodeにつなげる ifノードのみ
     /// </summary>
     private void ConnectToConnectableParentNode() {
-
+        if (!this.gameObject.TryGetComponent<IfNode>(out var thisNode)) return;
     }
 
     /// <summary>
@@ -171,19 +145,29 @@ public abstract class CalculationNode : BaseNode {
     /// TrueOrFalseNodeにつなげる
     /// </summary>
     private void ConnectToTrueOrFalseNode() {
-
+        
     }
     /// <summary>
     /// ComparisonOperatorNodeにつなげる
     /// </summary>
     private void ConnectToComparisonOperatorNode() {
+        if (!this.gameObject.TryGetComponent<ArithmeticOperatorNode>(out var thisNode)) return;
 
+        bool result = targetNode.AttachNode(thisNode);
+        if (!result) return;
+
+        myParentCalcNode = targetNode;
     }
     /// <summary>
     /// ConjunctionOperatorNodeにつなげる
     /// </summary>
     private void ConnectToConjunctionOperatorNode() {
+        if (!this.gameObject.TryGetComponent<TrueOrFalseNode>(out var thisNode)) return;
 
+        bool result = targetNode.AttachNode(thisNode);
+        if (!result) return;
+
+        myParentCalcNode = targetNode;
     }
 
     #endregion

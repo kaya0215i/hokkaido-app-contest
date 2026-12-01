@@ -7,6 +7,10 @@ public class ForLoopNode : ConnectableParentNode {
 
     public ArithmeticOperatorNode calcNode;
 
+    public override bool AttachNode(object node) {
+        throw new System.NotImplementedException();
+    }
+
     public override async UniTask Execute(Transform target, CancellationToken ct) {
         if (calcNode) {
             // calcNodeにインスタンスがあればそのCalcメソッドを実行
@@ -27,5 +31,9 @@ public class ForLoopNode : ConnectableParentNode {
             // 次のフレームまで待機
             await UniTask.NextFrame();
         }
+    }
+
+    public override void RemoveNode(CalculationNode rmNode) {
+        throw new System.NotImplementedException();
     }
 }

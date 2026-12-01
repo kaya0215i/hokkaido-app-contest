@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class AutoResizeInputField : MonoBehaviour {
     private TMP_InputField inputField;
-    [SerializeField] private float minWidth;
-    [SerializeField] private float padding;
+    [SerializeField] private float minWidth = 0.75f;
+    [SerializeField] private float padding = 0.5f;
     private RectTransform myRectTransform;
 
     private BoxCollider2D myBoxCollider2D;

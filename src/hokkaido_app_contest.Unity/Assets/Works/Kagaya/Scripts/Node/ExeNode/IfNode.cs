@@ -5,6 +5,10 @@ using UnityEngine;
 public class IfNode : ConnectableParentNode {
     public TrueOrFalseNode calcNode;
 
+    public override bool AttachNode(object node) {
+        throw new System.NotImplementedException();
+    }
+
     public override async UniTask Execute(Transform target, CancellationToken ct) {
         // calcNodeのインスタンスがある。かつCalcメソッドの返り値がTrueなら
         if (calcNode && (bool)calcNode.Calc()) {
@@ -21,5 +25,9 @@ public class IfNode : ConnectableParentNode {
         }
 
         return;
+    }
+
+    public override void RemoveNode(CalculationNode rmNode) {
+        throw new System.NotImplementedException();
     }
 }

@@ -165,7 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.5, g: 1, b: 0.5, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -195,9 +195,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   leftSlotHorizontalLayout: {fileID: 0}
   rightSlotHorizontalLayout: {fileID: 0}
+  nodeImageWidth: 0
   paddingLR: 0.1
+  paddingL: 0
   childReductionRate: 0.9
   nodeCollider: {fileID: 0}
+  onlyLeftSlot: 0
 --- !u!1 &4400033261994831127
 GameObject:
   m_ObjectHideFlags: 0
@@ -1262,7 +1265,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 0.6}
+  m_Size: {x: 2.2, y: 0.6}
   m_EdgeRadius: 0
 --- !u!1 &6568132084259665486
 GameObject:

@@ -1,8 +1,10 @@
 ﻿using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using System.Linq;
 using System.Threading;
 using Unity.VisualScripting;
 using UnityEngine;
+using static CalculationNode;
 using static Unity.VisualScripting.Member;
 
 public abstract class BaseNode : MonoBehaviour {
@@ -26,12 +28,35 @@ public abstract class BaseNode : MonoBehaviour {
     // コライダーの優先度
     public int orderInLayer = 0;
 
+    // どのスロットに当たっているか
+    protected InputSlot TriggerInputSlot { get; private set; } = InputSlot.None;
+
+    // スロットのレイアウト変更用
+    public HorizontalLayout HorizontalLayout { get; protected set; }
+
+    /// <summary>
+    /// Nodeを割り当てる
+    /// </summary>
+    public abstract bool AttachNode(object node);
+
     protected virtual void Awake() { }
 
     protected virtual void Start() {
         if (nodeType == NodeType.None) {
             Debug.LogError($"NodeTypeが設定されていません。{this.gameObject}");
         }
+
+        HorizontalLayout = this.GetComponentInChildren<HorizontalLayout>();
+
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "LeftInputSlot")?
+            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Left));
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "RightInputSlot")?
+            .onTriggerStay2D.AddListener((source, other) => OnSlotTriggerEnter(source, other, InputSlot.Right));
+
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "LeftInputSlot")?
+            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Left));
+        this.GetComponentsInChildren<ColliderChecker2D>().FirstOrDefault(_ => _.gameObject.name == "RightInputSlot")?
+            .onTriggerExit2D.AddListener((source, other) => OnSlotTriggerExit(source, other, InputSlot.Right));
     }
 
     /// <summary>
@@ -73,5 +98,36 @@ public abstract class BaseNode : MonoBehaviour {
 
     protected virtual void OnDestroy() {
         this.transform.DOKill();
+    }
+
+    /// <summary>
+    /// スロットに触れたときのコールバック
+    /// </summary>
+    public void OnSlotTriggerEnter(GameObject source, Collider2D other, InputSlot inputSlot) {
+        // 当てられた側なら
+        if (IsGrabbed) return;
+        if (TriggerInputSlot != InputSlot.None) return;
+
+        if (inputSlot == InputSlot.Left) {
+            TriggerInputSlot = InputSlot.Left;
+        }
+        else if (inputSlot == InputSlot.Right) {
+            TriggerInputSlot = InputSlot.Right;
+        }
+    }
+    /// <summary>
+    /// スロットから出たときのコールバック
+    /// </summary>
+    public void OnSlotTriggerExit(GameObject source, Collider2D other, InputSlot inputSlot) {
+        // 当てられた側なら
+        if (IsGrabbed) return;
+        if (TriggerInputSlot == InputSlot.None) return;
+
+        if (inputSlot == InputSlot.Left) {
+            TriggerInputSlot = InputSlot.None;
+        }
+        else if (inputSlot == InputSlot.Right) {
+            TriggerInputSlot = InputSlot.None;
+        }
     }
 }

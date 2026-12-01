@@ -41,4 +41,12 @@ public class StartNode : ConnectableParentNode {
             await childNode.Execute(target, ct);
         }
     }
+
+    public override bool AttachNode(object node) {
+        throw new NotImplementedException();
+    }
+
+    public override void RemoveNode(CalculationNode rmNode) {
+        throw new NotImplementedException();
+    }
 }

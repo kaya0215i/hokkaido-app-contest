@@ -18,10 +18,16 @@ public class HorizontalLayout : MonoBehaviour {
     [SerializeField] HorizontalLayout leftSlotHorizontalLayout;
     [SerializeField] HorizontalLayout rightSlotHorizontalLayout;
 
+    [SerializeField] private float nodeImageWidth;
     [SerializeField] private float paddingLR = 0f;
+    [SerializeField] private float paddingL = 0f;
     [SerializeField] private float childReductionRate = 0.9f;
 
     public BoxCollider2D nodeCollider;
+
+    [SerializeField] private bool onlyLeftSlot = false;
+    [SerializeField] private bool isExeNode = false;
+    [SerializeField] private float exePaddingL = 0f;
 
     private void Awake() {
         myNode = this.GetComponentInParent<CalculationNode>();
@@ -54,10 +60,13 @@ public class HorizontalLayout : MonoBehaviour {
     /// </summary>
     private void WidthAdjustment() {
         float operatorWidth = operatorText.rect.width * operatorText.localScale.x;
-        float backImagewidth = GetWidth(InputSlot.Left) + operatorWidth + GetWidth(InputSlot.Right) + paddingLR * 2;
-        float currentWidth = 0;
+        float backImagewidth = GetWidth(InputSlot.Left) + operatorWidth + GetWidth(InputSlot.Right) + paddingLR * 2 + nodeImageWidth * 2 + paddingL /2;
+        float currentWidth = nodeImageWidth;
 
         Vector2 pivotLeftCenter = MyRectTransform.position + new Vector3(-(backImagewidth * MyRectTransform.localScale.x / 2), 0, 0);
+        if (isExeNode) {
+            pivotLeftCenter = MyRectTransform.position + new Vector3(0, 0.08f);
+        }
 
         // 背景画像の横の長さを調整
         MyRectTransform.SetSizeWithCurrentAnchors(
@@ -71,11 +80,12 @@ public class HorizontalLayout : MonoBehaviour {
         // 左の要素の横の長さを調整
         // 左のスロットにノードがあるとき
         if (!leftInputField.gameObject.activeSelf && leftSlotHorizontalLayout) {
-            leftSlotHorizontalLayout.myNode.transform.position = pivotLeftCenter + new Vector2(GetWidth(InputSlot.Left) / 2, 0);
+            leftSlotHorizontalLayout.myNode.transform.position = pivotLeftCenter + new Vector2(GetWidth(InputSlot.Left) / 2, 0) + new Vector2(nodeImageWidth + exePaddingL, 0);
+            currentWidth += exePaddingL;
         }
         else {
-            currentWidth += paddingLR;
-            leftInputField.anchoredPosition = new Vector2(currentWidth, 0);
+            currentWidth += paddingLR + paddingL;
+            leftInputField.anchoredPosition = new Vector2(currentWidth, leftInputField.anchoredPosition.y);
         }
 
         // そのノードの横の長さとスケールをかけた値を追加
@@ -83,10 +93,12 @@ public class HorizontalLayout : MonoBehaviour {
 
         // 演算子テキスト
         // 真ん中の要素(演算子テキスト)の横の長さを調整
-        operatorText.anchoredPosition = new Vector2(currentWidth, 0);
+        operatorText.anchoredPosition = new Vector2(currentWidth, operatorText.anchoredPosition.y);
 
         // 演算子テキストの横の長さとスケールをかけた値を追加
         currentWidth += operatorWidth;
+
+        if (onlyLeftSlot) return;
 
         // 右の要素の横の長さを調整
         // 右のスロットにノードがあるとき
@@ -94,7 +106,7 @@ public class HorizontalLayout : MonoBehaviour {
             rightSlotHorizontalLayout.myNode.transform.position = pivotLeftCenter + new Vector2(currentWidth, 0) + new Vector2(GetWidth(InputSlot.Right) / 2, 0);
         }
         else {
-            rightInputField.anchoredPosition = new Vector2(currentWidth, 0);
+            rightInputField.anchoredPosition = new Vector2(currentWidth, rightInputField.anchoredPosition.y);
         }
     }
 
@@ -114,6 +126,8 @@ public class HorizontalLayout : MonoBehaviour {
             }
         }
         else if (inputSlot == InputSlot.Right) {
+            if (onlyLeftSlot) return default;
+
             // 右のスロットにノードがあるとき
             if (!rightInputField.gameObject.activeSelf && rightSlotHorizontalLayout) {
                 // そのノードの横の長さとスケールをかけた値を追加
@@ -137,7 +151,7 @@ public class HorizontalLayout : MonoBehaviour {
             leftSlotHorizontalLayout = addItem;
 
             // InputFieldのテキストを空にして非表示に
-            leftInputField.GetComponent<AutoResizeInputField>().TextEmpty();
+            leftInputField.GetComponent<AutoResizeInputField>()?.TextEmpty();
             leftInputField.gameObject.SetActive(false);
         }
         else if (!rightSlotHorizontalLayout && inputSlot == InputSlot.Right) {
@@ -145,7 +159,7 @@ public class HorizontalLayout : MonoBehaviour {
             rightSlotHorizontalLayout = addItem;
 
             // InputFieldのテキストを空にして非表示に
-            rightInputField.GetComponent<AutoResizeInputField>().TextEmpty();
+            rightInputField.GetComponent<AutoResizeInputField>()?.TextEmpty();
             rightInputField.gameObject.SetActive(false);
         }
         else {

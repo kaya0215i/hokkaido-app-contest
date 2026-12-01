@@ -23,6 +23,11 @@ public abstract class ExecuteNode : BaseNode {
     /// </summary>
     public abstract UniTask Execute(Transform target, CancellationToken ct);
 
+    /// <summary>
+    /// Nodeを削除
+    /// </summary>
+    public abstract void RemoveNode(CalculationNode rmNode);
+
     protected virtual void Update() {
         if (myConnectTopNode) {
             this.transform.position = (Vector2)myConnectTopNode.transform.position + myConnectTopNode.connectNodeOffsetPos;
@@ -74,6 +79,15 @@ public abstract class ExecuteNode : BaseNode {
         if (this.GetComponent<StartNode>()) return;
         if (!triggerTargetNode) return;
         targetNode = triggerTargetNode.GetComponent<ExecuteNode>();
+        if (!targetNode) return;
+
+        // 自分の子につなげないように
+        List<ExecuteNode> childNodeList = new List<ExecuteNode>();
+        SetConnectNodeList(ref childNodeList);
+        if (childNodeList.Contains(targetNode)) {
+            Debug.Log("二重入れ子");
+            return;
+        }
 
         NodeType targetNodeType = targetNode.nodeType;
 
