@@ -196,7 +196,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 0.34905648, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -261,11 +261,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   nodeType: 2
   orderInLayer: 0
-  connectNodeOffsetPos: {x: 0, y: -1.1}
+  connectNodeOffsetPos: {x: 0, y: 0}
+  connectableNodeOffsetPos: {x: 0, y: 0}
   myParentNode: {fileID: 0}
   myConnectTopNode: {fileID: 0}
   myConnectBottomNode: {fileID: 0}
   childNodeOffsetPos: {x: -0.25, y: -0.6}
+  connectableChildNodeOffsetPos: {x: -0.43, y: -1}
   childNodeList: []
   isConnectableUnder: 0
 --- !u!60 &9135692462422339039

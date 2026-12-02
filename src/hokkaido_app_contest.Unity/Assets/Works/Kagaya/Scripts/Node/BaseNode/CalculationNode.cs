@@ -70,9 +70,27 @@ public abstract class CalculationNode : BaseNode {
             if (targetNode.myParentCalcNode == this) return;
             targetNodeType = targetNode.nodeType;
         }
+        // Execute
         else if (triggerTargetNode.TryGetComponent<MoveNode>(out var moveNode)) {
             exeNode = moveNode;
             targetNodeType = moveNode.nodeType;
+        }
+        else if (triggerTargetNode.TryGetComponent<RotateNode>(out var rotateNode)) {
+            exeNode = rotateNode;
+            targetNodeType = rotateNode.nodeType;
+        }
+        else if (triggerTargetNode.TryGetComponent<DelayNode>(out var delayNode)) {
+            exeNode = delayNode;
+            targetNodeType = delayNode.nodeType;
+        }
+        // ConnectableParent
+        else if (triggerTargetNode.TryGetComponent<ForLoopNode>(out var forNode)) {
+            exeNode = forNode;
+            targetNodeType = forNode.nodeType;
+        }
+        else if (triggerTargetNode.TryGetComponent<IfNode>(out var ifNode)) {
+            exeNode = ifNode;
+            targetNodeType = ifNode.nodeType;
         }
         else {
             return;
@@ -84,8 +102,8 @@ public abstract class CalculationNode : BaseNode {
                 ConnectToExecuteNode(exeNode);
                 break;
 
-            case NodeType.ConnectableParent: // if限定
-                
+            case NodeType.ConnectableParent:
+                ConnectToConnectableParentNode(exeNode);
                 break;
 
             case NodeType.ArithmeticOperator:
@@ -93,7 +111,7 @@ public abstract class CalculationNode : BaseNode {
                 break;
 
             case NodeType.TrueOrFalse:
-
+                ConnectToTrueOrFalseNode();
                 break;
 
             case NodeType.ComparisonOperator:
@@ -124,10 +142,22 @@ public abstract class CalculationNode : BaseNode {
     }
 
     /// <summary>
-    /// ConnectableParentNodeにつなげる ifノードのみ
+    /// ConnectableParentNodeにつなげる
     /// </summary>
-    private void ConnectToConnectableParentNode() {
-        if (!this.gameObject.TryGetComponent<IfNode>(out var thisNode)) return;
+    private void ConnectToConnectableParentNode(ExecuteNode exeNode) {
+        if (this.gameObject.TryGetComponent<ArithmeticOperatorNode>(out var forNode)) {
+            bool result = exeNode.AttachNode(forNode);
+            if (!result) return;
+        }
+        else if (this.gameObject.TryGetComponent<TrueOrFalseNode>(out var ifNode)) {
+            bool result = exeNode.AttachNode(ifNode);
+            if (!result) return;
+        }
+        else {
+            return;
+        }
+
+        myParentExeNode = exeNode;
     }
 
     /// <summary>
@@ -145,7 +175,7 @@ public abstract class CalculationNode : BaseNode {
     /// TrueOrFalseNodeにつなげる
     /// </summary>
     private void ConnectToTrueOrFalseNode() {
-        
+
     }
     /// <summary>
     /// ComparisonOperatorNodeにつなげる
