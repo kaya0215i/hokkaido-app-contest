@@ -20,10 +20,9 @@ public class StartNode : ConnectableParentNode {
         nodeManager.AddStartNode(this);
     }
 
-
     private void OnDestroy() {
         if (nodeManager == null) {
-           // Debug.LogError("NodeManagerが見つかりませんでした。");
+            Debug.LogError("NodeManagerが見つかりませんでした。");
             return;
         }
 
@@ -43,32 +42,11 @@ public class StartNode : ConnectableParentNode {
         }
     }
 
-
-    public async UniTask ExecuteStage(Transform target, CancellationToken ct)
-    {
-        foreach (var childNode in childNodeList)
-        {
-            // キャンセルされてるなら例外
-            ct.ThrowIfCancellationRequested();
-
-            // nullチェック
-            if (!childNode) continue;
-
-            // 実行
-            await childNode.Execute(target, ct);
-
-            // 1秒待機
-            await UniTask.Delay(
-                3000);
-        }
-    }
-
     public override bool AttachNode(object node) {
         throw new NotImplementedException();
     }
 
     public override void RemoveNode(CalculationNode rmNode) {
         throw new NotImplementedException();
-
     }
 }
