@@ -5,9 +5,10 @@ using UnityEngine;
 public abstract class ConnectableParentNode : ExecuteNode {
     // 子につなげるノードのオフセット座標
     public Vector2 childNodeOffsetPos;
+    public Vector2 connectableChildNodeOffsetPos;
 
-    // 下につなげるノードのオフセット座標を保存用
-    private Vector2 connectNodeOffsetPosBase;
+    private Vector2 baseConnectNodeOffsetPos;
+    private Vector2 baseConnectableNodeOffsetPos;
 
     /// <summary>
     /// 子ノードリスト
@@ -15,20 +16,20 @@ public abstract class ConnectableParentNode : ExecuteNode {
     [SerializeField] protected List<ExecuteNode> childNodeList = new List<ExecuteNode>();
 
     // 下につなげられるか
-    public bool isConnectableUnder = false;
+    public bool isNotConnectableUnder = false;
 
     protected override void Start() {
         base.Start();
-        // オフセット座標保持
-        connectNodeOffsetPosBase = connectNodeOffsetPos;
+
+        baseConnectNodeOffsetPos = connectNodeOffsetPos;
+        baseConnectableNodeOffsetPos = connectableNodeOffsetPos;
+
+        ConnectNodeOffsetPosUpdate();
     }
 
-    protected override void Update() {
-        base.Update();
-
-        if (childNodeList.FirstOrDefault()) {
-            childNodeList.First().transform.position = (Vector2)this.transform.position + childNodeOffsetPos;
-        }
+    private void LateUpdate() {
+        // オフセット座標を更新
+        ConnectNodeOffsetPosUpdate();
     }
 
     /// <summary>
@@ -51,9 +52,6 @@ public abstract class ConnectableParentNode : ExecuteNode {
             childNodeList.Add(exeNode);
             exeNode.myParentNode = this;
         }
-
-        // オフセット座標を更新
-        ConnectNodeOffsetPosUpdate();
     }
 
     /// <summary>
@@ -66,16 +64,54 @@ public abstract class ConnectableParentNode : ExecuteNode {
         int index = childNodeList.IndexOf(rmExeNode);
         
         // その番号から後のノードを全部削除
-        childNodeList.RemoveRange(index, childNodeList.Count - index);
-
-        // オフセット座標を更新
-        ConnectNodeOffsetPosUpdate();
+        childNodeList.RemoveRange(index, childNodeList.Count - index);        
     }
 
     /// <summary>
     /// 子ノードの数によって下につなげるノードのオフセット座標を更新
     /// </summary>
     private void ConnectNodeOffsetPosUpdate() {
-        connectNodeOffsetPos = (childNodeList.Count + 1) * connectNodeOffsetPosBase;
+        connectNodeOffsetPos = baseConnectNodeOffsetPos + new Vector2(0, -GetNodeHeight() + 0.6f);
+        connectableNodeOffsetPos = baseConnectableNodeOffsetPos + new Vector2(0, -GetNodeHeight() + 0.6f);
+    }
+
+    /// <summary>
+    /// 子ノードの数を取得
+    /// </summary>
+    public int GetChildNodeCount() {
+        return childNodeList.Count;
+    }
+
+    /// <summary>
+    /// 子ノード含めた全体の高さ取得
+    /// </summary>
+    public float GetNodeHeight() {
+        float exeNodeHeight = 0.6f;
+        float conNodeHeight = 1.15f;
+        
+        int exeChildCount = 0;
+        int conChildCount = 0;
+        float conChildHeight = 0;
+
+        foreach (var childNode in childNodeList) {
+            if (childNode.TryGetComponent<ConnectableParentNode>(out var node)) {
+                conChildHeight += node.GetNodeHeight() + conNodeHeight;
+                conChildCount++;
+            }
+            else {
+                exeChildCount++;
+            }
+        }
+
+        if (exeChildCount < 1 && conChildCount < 1) {
+            if (this.nodeType == NodeType.Execute) {
+                exeChildCount = 1;
+            }
+            else if (this.nodeType == NodeType.ConnectableParent) {
+                conChildHeight = exeNodeHeight;
+            }
+        }
+
+        return exeChildCount * exeNodeHeight + conChildHeight;
     }
 }

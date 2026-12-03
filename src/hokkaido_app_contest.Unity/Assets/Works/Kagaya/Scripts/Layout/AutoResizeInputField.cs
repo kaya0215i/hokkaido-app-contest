@@ -1,8 +1,11 @@
-﻿using TMPro;
+﻿using System.Linq;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class AutoResizeInputField : MonoBehaviour {
     private TMP_InputField inputField;
+    private RectTransform inputImage;
     [SerializeField] private float minWidth = 0.75f;
     [SerializeField] private float padding = 0.5f;
     private RectTransform myRectTransform;
@@ -16,6 +19,7 @@ public class AutoResizeInputField : MonoBehaviour {
 
     private void Awake() {
         inputField = GetComponent<TMP_InputField>();
+
         myRectTransform = GetComponent<RectTransform>();
         myBoxCollider2D = GetComponent<BoxCollider2D>();
 
@@ -28,6 +32,8 @@ public class AutoResizeInputField : MonoBehaviour {
 
     private void Start() {
         caretRect = inputField.transform.Find("Text Area/Caret") as RectTransform;
+
+        inputImage = this.transform.GetChild(0).GetComponent<RectTransform>();
 
         defaultCaretPosition = caretRect.anchoredPosition;
 
@@ -43,31 +49,35 @@ public class AutoResizeInputField : MonoBehaviour {
     /// 入力されている文字数によってInputFieldの幅を変える
     /// </summary>
     private void Resize(string text) {
-    TMP_Text textComponent = inputField.textComponent;
+        TMP_Text textComponent = inputField.textComponent;
 
-    textComponent.ForceMeshUpdate();
+        textComponent.ForceMeshUpdate();
 
-    float textWidth = textComponent.GetPreferredValues(
-        string.IsNullOrEmpty(text) ? "" : text
-    ).x;
+        float textWidth = textComponent.GetPreferredValues(
+            string.IsNullOrEmpty(text) ? "" : text
+        ).x;
 
-    float width = Mathf.Max(minWidth, textWidth + padding);
+        float width = Mathf.Max(minWidth, textWidth + padding);
 
-    myRectTransform.SetSizeWithCurrentAnchors(
-        RectTransform.Axis.Horizontal,
+        myRectTransform.SetSizeWithCurrentAnchors(
+            RectTransform.Axis.Horizontal,
+            width
+        );
+        inputImage.SetSizeWithCurrentAnchors(
+            RectTransform.Axis.Horizontal,
         width
-    );
+            );
 
-    // Pivotを考慮したColliderの中心
-    myBoxCollider2D.offset = new Vector2(
-        (0.5f - myRectTransform.pivot.x) * width,
-        (0.5f - myRectTransform.pivot.y) * myRectTransform.rect.height
-    );
+        // Pivotを考慮したColliderの中心
+        myBoxCollider2D.offset = new Vector2(
+            (0.5f - myRectTransform.pivot.x) * width,
+            (0.5f - myRectTransform.pivot.y) * myRectTransform.rect.height
+        );
 
-    myBoxCollider2D.size = new Vector2(
-        width,
-        0.56f
-    );
+        myBoxCollider2D.size = new Vector2(
+            width,
+            0.56f
+        );
     }
 
 /// <summary>

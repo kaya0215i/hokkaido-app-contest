@@ -46,13 +46,13 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 2
-  spritePivot: {x: 0.5, y: 0.5}
+  spritePivot: {x: 0.5, y: 1}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 74, y: 249, z: 469, w: 277}
+  spriteBorder: {x: 309, y: 157, z: 93, w: 152}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -126,23 +126,67 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 3_0
+      name: ConnectableParentNode_0
       rect:
         serializedVersion: 2
-        x: 72
-        y: 131
-        width: 440
-        height: 313
+        x: 75
+        y: 251
+        width: 46
+        height: 63
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: ef817ce047e4436a0800000000000000
-      internalID: -6470460504253458178
+      spriteID: 7ef88b7778f3c864184140d799f70749
+      internalID: 117545648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ConnectableParentNode_1
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 317
+        width: 434
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 215, y: 22, z: 10, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ba3bc10cea66ff42b906c6583f1f9c7
+      internalID: -1017997954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ConnectableParentNode_2
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 134
+        width: 434
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 215, y: 22, z: 10, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19f4a74073c2ddc48887f06ac02a67cc
+      internalID: 1775048558
       vertices: []
       indices: 
       edges: []
@@ -161,7 +205,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      3_0: -6470460504253458178
+      ConnectableParentNode_0: 117545648
+      ConnectableParentNode_1: -1017997954
+      ConnectableParentNode_2: 1775048558
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

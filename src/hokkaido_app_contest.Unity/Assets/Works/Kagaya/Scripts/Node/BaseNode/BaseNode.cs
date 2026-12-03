@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Unity.VisualScripting;
@@ -77,6 +78,26 @@ public abstract class BaseNode : MonoBehaviour {
         // ノードに当たったら
         // つかまれていたら
         if (!other.transform.CompareTag("Node") || !IsGrabbed) return;
+
+        // 自分の子ノードだったら当たり判定無視 (ExeNode限定)
+        if (this.TryGetComponent<ExecuteNode>(out var sourceExeNode) &&
+            other.gameObject.TryGetComponent<ExecuteNode>(out var otherExeNode)) {
+            // 自分の子ノードを取得
+            List<ExecuteNode> childNodeList = new List<ExecuteNode>();
+            sourceExeNode.SetConnectNodeList(ref childNodeList);
+            // 子だったら判定無視
+            if (childNodeList.Contains(otherExeNode)) {
+                Debug.Log("二重入れ子");
+                return;
+            }
+
+            // 自分の子につなげようとしたら無視
+            if(otherExeNode.myParentNode == sourceExeNode) {
+                Debug.Log("自分の子");
+                return;
+            }
+        }
+
         Debug.Log("衝突");
 
         // 当たった相手のオブジェクトを保持

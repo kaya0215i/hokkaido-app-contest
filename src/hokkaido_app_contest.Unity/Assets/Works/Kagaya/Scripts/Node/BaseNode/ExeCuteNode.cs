@@ -6,6 +6,7 @@ using UnityEngine;
 public abstract class ExecuteNode : BaseNode {
     // 下につなげるノードのオフセット座標
     public Vector2 connectNodeOffsetPos;
+    public Vector2 connectableNodeOffsetPos;
 
     // 当たった対象のノード
     private ExecuteNode targetNode;
@@ -30,7 +31,20 @@ public abstract class ExecuteNode : BaseNode {
 
     protected virtual void Update() {
         if (myConnectTopNode) {
-            this.transform.position = (Vector2)myConnectTopNode.transform.position + myConnectTopNode.connectNodeOffsetPos;
+            if (this.nodeType == NodeType.ConnectableParent) {
+                this.transform.position = (Vector2)myConnectTopNode.transform.position + myConnectTopNode.connectableNodeOffsetPos;
+            }
+            else {
+                this.transform.position = (Vector2)myConnectTopNode.transform.position + myConnectTopNode.connectNodeOffsetPos;
+            }
+        }
+        else if (myParentNode) {
+            if (this.nodeType == NodeType.ConnectableParent) {
+                this.transform.position = (Vector2)myParentNode.transform.position + myParentNode.connectableChildNodeOffsetPos;
+            }
+            else {
+                this.transform.position = (Vector2)myParentNode.transform.position + myParentNode.childNodeOffsetPos;
+            }
         }
     }
 
@@ -78,16 +92,7 @@ public abstract class ExecuteNode : BaseNode {
     public override void ConnectNode() {
         if (this.GetComponent<StartNode>()) return;
         if (!triggerTargetNode) return;
-        targetNode = triggerTargetNode.GetComponent<ExecuteNode>();
-        if (!targetNode) return;
-
-        // 自分の子につなげないように
-        List<ExecuteNode> childNodeList = new List<ExecuteNode>();
-        SetConnectNodeList(ref childNodeList);
-        if (childNodeList.Contains(targetNode)) {
-            Debug.Log("二重入れ子");
-            return;
-        }
+        if (!triggerTargetNode.TryGetComponent<ExecuteNode>(out targetNode)) return;
 
         NodeType targetNodeType = targetNode.nodeType;
 
@@ -137,6 +142,7 @@ public abstract class ExecuteNode : BaseNode {
     /// </summary>
     private void ConnectToConnectableParentNode() {
         var connectableParentNode = targetNode.GetComponent<ConnectableParentNode>();
+        
         // つながってる一番下のノードを取得
         var lastNode = connectableParentNode.GetLastNode();
         // 子に追加

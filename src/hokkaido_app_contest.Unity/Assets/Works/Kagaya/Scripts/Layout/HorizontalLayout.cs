@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using static CalculationNode;
 
 public class HorizontalLayout : MonoBehaviour {
@@ -21,23 +22,41 @@ public class HorizontalLayout : MonoBehaviour {
     [SerializeField] private float nodeImageWidth;
     [SerializeField] private float paddingLR = 0f;
     [SerializeField] private float paddingL = 0f;
-    [SerializeField] private float childReductionRate = 0.9f;
+    private float childReductionRate = 0.9f;
+
+    [SerializeField] private float operatorTextPaddingL = 0.1f;
 
     public BoxCollider2D nodeCollider;
 
+    [SerializeField] private bool notSlot = false;
     [SerializeField] private bool onlyLeftSlot = false;
     [SerializeField] private bool isExeNode = false;
     [SerializeField] private float exePaddingL = 0f;
+
+    [SerializeField] private bool isConnectableChildNode = false;
+    private ConnectableParentNode connectableParentNode;
+
+    private RectTransform middleImage;
+    private RectTransform bottomImage;
 
     private void Awake() {
         myNode = this.GetComponentInParent<CalculationNode>();
         MyRectTransform = this.GetComponent<RectTransform>();
         canvas = this.transform.parent.GetComponent<Canvas>();
+        if (!canvas) {
+            canvas = this.transform.parent.parent.GetComponent<Canvas>();
+        }
 
         nodeCollider = this.GetComponentInParent<BoxCollider2D>();
+
+        if (isConnectableChildNode) {
+            connectableParentNode = this.GetComponentInParent<ConnectableParentNode>();
+        }
     }
 
     private void Start() {
+        Image[] images = this.transform.parent.GetComponentsInChildren<Image>();
+
         foreach (RectTransform child in this.transform) {
             if (child.gameObject.name == "LeftInputSlot") {
                 leftInputField = child;
@@ -49,23 +68,34 @@ public class HorizontalLayout : MonoBehaviour {
                 operatorText = child;
             }
         }
+
+        if (isConnectableChildNode) {
+            middleImage = this.transform.parent.GetChild(0).GetComponent<RectTransform>();
+            bottomImage = this.transform.parent.GetChild(2).GetComponent<RectTransform>();
+        }
     }
 
     private void Update() {
         WidthAdjustment();
+        ConnectableChildHeightAdjustment();
     }
 
     /// <summary>
     /// 横の長さを調整
     /// </summary>
     private void WidthAdjustment() {
+        if (notSlot) return;
+
         float operatorWidth = operatorText.rect.width * operatorText.localScale.x;
-        float backImagewidth = GetWidth(InputSlot.Left) + operatorWidth + GetWidth(InputSlot.Right) + paddingLR * 2 + nodeImageWidth * 2 + paddingL /2;
+        float backImagewidth = GetWidth(InputSlot.Left) + operatorWidth + GetWidth(InputSlot.Right) + paddingLR * 2 + nodeImageWidth * 2 + paddingL /2 + operatorTextPaddingL;
         float currentWidth = nodeImageWidth;
 
         Vector2 pivotLeftCenter = MyRectTransform.position + new Vector3(-(backImagewidth * MyRectTransform.localScale.x / 2), 0, 0);
         if (isExeNode) {
             pivotLeftCenter = MyRectTransform.position + new Vector3(0, 0.08f);
+            if (isConnectableChildNode) {
+                pivotLeftCenter += new Vector2(0, -0.015f);
+            }
         }
 
         // 背景画像の横の長さを調整
@@ -73,6 +103,13 @@ public class HorizontalLayout : MonoBehaviour {
                 RectTransform.Axis.Horizontal,
                 backImagewidth
             );
+
+        if (isConnectableChildNode) {
+            bottomImage.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Horizontal,
+                backImagewidth
+            );
+        }
 
         // ノード自体のコライダーの大きさも変える
         nodeCollider.size = new Vector2(backImagewidth, nodeCollider.size.y);
@@ -93,7 +130,7 @@ public class HorizontalLayout : MonoBehaviour {
 
         // 演算子テキスト
         // 真ん中の要素(演算子テキスト)の横の長さを調整
-        operatorText.anchoredPosition = new Vector2(currentWidth, operatorText.anchoredPosition.y);
+        operatorText.anchoredPosition = new Vector2(currentWidth + operatorTextPaddingL, operatorText.anchoredPosition.y);
 
         // 演算子テキストの横の長さとスケールをかけた値を追加
         currentWidth += operatorWidth;
@@ -108,6 +145,16 @@ public class HorizontalLayout : MonoBehaviour {
         else {
             rightInputField.anchoredPosition = new Vector2(currentWidth, rightInputField.anchoredPosition.y);
         }
+    }
+
+    /// <summary>
+    /// ifノードなどの縦の長さを調整
+    /// </summary>
+    private void ConnectableChildHeightAdjustment() {
+        if (!isConnectableChildNode) return;
+        middleImage.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, connectableParentNode.GetNodeHeight());
+
+        bottomImage.anchoredPosition = new Vector2(bottomImage.anchoredPosition.x, middleImage.anchoredPosition.y) + new Vector2(0, -middleImage.rect.height + -0.3f);
     }
 
     /// <summary>

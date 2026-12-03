@@ -1,17 +1,30 @@
 ﻿using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine;
+using static CalculationNode;
 
 public class IfNode : ConnectableParentNode {
-    public TrueOrFalseNode calcNode;
+    /// <summary>
+    /// InputCalcNode_左
+    /// </summary>
+    [SerializeField] private TrueOrFalseNode inputCalcNodeLeft;
 
     public override bool AttachNode(object node) {
-        throw new System.NotImplementedException();
+        if (node is not TrueOrFalseNode) {
+            return false;
+        }
+
+        inputCalcNodeLeft = (TrueOrFalseNode)node;
+
+        // レイアウト変更リストに追加
+        HorizontalLayout.AddSlot(inputCalcNodeLeft.HorizontalLayout, InputSlot.Left);
+
+        return true;
     }
 
     public override async UniTask Execute(Transform target, CancellationToken ct) {
         // calcNodeのインスタンスがある。かつCalcメソッドの返り値がTrueなら
-        if (calcNode && (bool)calcNode.Calc()) {
+        if (inputCalcNodeLeft && (bool)inputCalcNodeLeft.Calc()) {
             foreach (var childNode in childNodeList) {
                 // キャンセルされてるなら例外
                 ct.ThrowIfCancellationRequested();
@@ -28,6 +41,6 @@ public class IfNode : ConnectableParentNode {
     }
 
     public override void RemoveNode(CalculationNode rmNode) {
-        throw new System.NotImplementedException();
+        inputCalcNodeLeft = null;
     }
 }
