@@ -43,8 +43,8 @@ public class StartNode : ConnectableParentNode {
         }
     }
 
-<<<<<<< HEAD
-    public  async UniTask ExecuteStage(Transform target, CancellationToken ct)
+
+    public async UniTask ExecuteStage(Transform target, CancellationToken ct)
     {
         foreach (var childNode in childNodeList)
         {
@@ -61,13 +61,14 @@ public class StartNode : ConnectableParentNode {
             await UniTask.Delay(
                 3000);
         }
-=======
+    }
+
     public override bool AttachNode(object node) {
         throw new NotImplementedException();
     }
 
     public override void RemoveNode(CalculationNode rmNode) {
         throw new NotImplementedException();
->>>>>>> main
+
     }
 }

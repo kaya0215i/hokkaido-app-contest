@@ -17,4 +17,12 @@ public class ModeSelectNode : ExecuteNode
         return UniTask.CompletedTask;
     }
 
+    public override void RemoveNode(CalculationNode rmNode)
+    { }
+
+    public override bool AttachNode(object node)
+    {
+        return true;
+    }
+
 }
