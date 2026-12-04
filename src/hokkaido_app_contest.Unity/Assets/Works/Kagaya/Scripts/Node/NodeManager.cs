@@ -103,8 +103,9 @@ public class NodeManager : MonoBehaviour {
                 // nullチェック
                 if (!startNode) continue;
 
-                if (startNode.GetComponent<StartNode>() == null) return;
+               if (startNode.GetComponent<StartNode>() == null) return;
 
+                Debug.Log("スタート実行");
                 // 実行
                 await startNode.GetComponent<StartNode>().ExecuteStage(target, cts.Token);
 

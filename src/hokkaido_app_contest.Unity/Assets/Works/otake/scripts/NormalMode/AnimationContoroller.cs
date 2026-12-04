@@ -16,6 +16,12 @@ public class AnimationContoroller : MonoBehaviour
         currentIndex = -1;
     }
 
+    public void Reset()
+    {
+        Debug.Log("ƒŠƒZƒbƒg‚µ‚Ü‚·");
+        animeIndex = -1;
+        currentIndex = -1;
+    }
     // Update is called once per frame
     void Update()
     {

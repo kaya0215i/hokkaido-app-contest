@@ -60,6 +60,7 @@ public class StartNode : ConnectableParentNode {
             // nullチェック
             if (!childNode) continue;
 
+            Debug.Log("実行");
             // 実行
             await childNode.Execute(target, ct);
 
